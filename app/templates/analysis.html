@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+    
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-indigo-500">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Análise dos Clusters</h1>
+                <p class="text-gray-600">Analise as tabelas estatísticas abaixo para entender o perfil de cada grupo e dar um nome adequado.</p>
+            </div>
+            
+            {% if metricas %}
+            <div class="flex space-x-6 mt-4 md:mt-0">
+                <div class="text-center">
+                    <span class="block text-3xl font-bold text-indigo-600">{{ "%.2f"|format(metricas.silhouette) }}</span>
+                    <span class="text-xs text-gray-500 uppercase font-semibold">Silhouette Score</span>
+                    <span class="block text-xs text-gray-400" title="Varia de -1 a 1. Quanto maior, melhor.">(-1 a 1)</span>
+                </div>
+                <div class="text-center border-l pl-6">
+                    <span class="block text-3xl font-bold text-purple-600">{{ "%.0f"|format(metricas.calinski_harabasz) }}</span>
+                    <span class="text-xs text-gray-500 uppercase font-semibold">Calinski-Harabasz</span>
+                    <span class="block text-xs text-gray-400" title="Quanto maior, melhor a distinção.">(Densidade)</span>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-red-500 font-bold">Métricas não calculadas. Recalcule os clusters.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <form action="{{ url_for('main.save_labels') }}" method="POST">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {% for label in labels %}
+            
+            {% set cluster_key = label.cluster_index | string %}
+            
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-200 flex flex-col">
+                
+                <div class="p-4 bg-gray-50 border-b flex items-center space-x-4">
+                    <input type="color" name="cluster_color_{{ label.cluster_index }}" value="{{ label.cor }}" 
+                           class="h-12 w-12 p-1 rounded border border-gray-300 cursor-pointer shadow-sm" title="Clique para mudar a cor">
+                    <div class="flex-grow">
+                        <label class="text-xs text-gray-500 font-bold uppercase block mb-1">Nome do Grupo (Edite aqui)</label>
+                        <input type="text" name="cluster_name_{{ label.cluster_index }}" value="{{ label.nome }}" 
+                               class="w-full bg-white border border-gray-300 rounded px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-gray-800 text-lg transition"
+                               placeholder="Ex: Alta Renda">
+                    </div>
+                </div>
+
+                <div class="p-4 overflow-x-auto">
+                    <h4 class="text-sm font-bold text-gray-700 mb-3 uppercase border-b pb-2">Perfil Estatístico do Grupo</h4>
+                    
+                    <table class="min-w-full text-sm divide-y divide-gray-200">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="px-3 py-2 text-left font-semibold text-gray-600">Variável</th>
+                                <th class="px-3 py-2 text-right font-semibold text-gray-600">Média</th>
+                                <th class="px-3 py-2 text-right font-semibold text-blue-600">Mediana</th>
+                                <th class="px-3 py-2 text-right font-semibold text-gray-500">Mínimo</th>
+                                <th class="px-3 py-2 text-right font-semibold text-gray-500">Máximo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            {% for variavel, dados_cluster in estatisticas.items() %}
+                                {# Tenta buscar usando chave string (JSON) ou int (Python nativo) #}
+                                {% set stats = dados_cluster.get(cluster_key) or dados_cluster.get(label.cluster_index) %}
+                                
+                                {% if stats %}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-3 py-2 font-medium text-gray-800">{{ variavel }}</td>
+                                    <td class="px-3 py-2 text-right font-bold">{{ "%.2f"|format(stats['mean']) }}</td>
+                                    <td class="px-3 py-2 text-right text-blue-600 font-semibold">{{ "%.2f"|format(stats['50%']) }}</td>
+                                    <td class="px-3 py-2 text-right text-gray-500">{{ "%.2f"|format(stats['min']) }}</td>
+                                    <td class="px-3 py-2 text-right text-gray-500">{{ "%.2f"|format(stats['max']) }}</td>
+                                </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <label class="text-xs text-gray-500 font-bold uppercase mb-1 block">Descrição / Anotações</label>
+                        <textarea name="cluster_desc_{{ label.cluster_index }}" rows="2" 
+                                  class="w-full text-sm border border-gray-300 rounded p-2 focus:ring-1 focus:ring-indigo-500 outline-none bg-yellow-50"
+                                  placeholder="Escreva aqui suas observações sobre este grupo...">{{ label.descricao }}</textarea>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 p-4 shadow-lg z-50">
+            <div class="container mx-auto flex justify-between items-center">
+                <a href="{{ url_for('main.setup') }}" class="text-gray-600 hover:text-gray-800 font-medium flex items-center bg-gray-100 px-4 py-2 rounded transition hover:bg-gray-200">
+                    <i class="fas fa-arrow-left mr-2"></i> Voltar e Recalcular
+                </a>
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded shadow-lg transform hover:scale-105 transition flex items-center text-lg">
+                    <i class="fas fa-check-circle mr-2"></i> <span>Confirmar Nomes e Ver Mapa</span>
+                </button>
+            </div>
+        </div>
+        <div class="h-24"></div> </form>
+</div>
+{% endblock %}

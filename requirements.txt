@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+pandas
+numpy
+scikit-learn
+openpyxl
+folium
+python-dotenv
+xlrd

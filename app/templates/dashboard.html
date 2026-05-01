@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col space-y-6">
+    
+    <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center bg-white p-4 rounded-lg shadow gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Dashboard Final</h1>
+            <p class="text-gray-500">Visualize a distribuição, filtre por camadas no mapa ou exporte os dados.</p>
+        </div>
+        
+        <div class="flex flex-wrap items-center gap-3">
+            
+            <div class="flex bg-gray-100 rounded-lg p-1 shadow-inner">
+                <a href="{{ url_for('main.export_data', format='excel') }}" class="px-3 py-2 text-sm font-medium text-gray-600 hover:text-green-700 hover:bg-white rounded transition" title="Baixar Excel">
+                    <i class="fas fa-file-excel mr-1"></i> Excel
+                </a>
+                <a href="{{ url_for('main.export_data', format='json') }}" class="px-3 py-2 text-sm font-medium text-gray-600 hover:text-yellow-600 hover:bg-white rounded transition" title="Baixar JSON">
+                    <i class="fas fa-file-code mr-1"></i> JSON
+                </a>
+                <a href="{{ url_for('main.export_data', format='html') }}" class="px-3 py-2 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-white rounded transition" title="Baixar HTML">
+                    <i class="fas fa-code mr-1"></i> HTML
+                </a>
+            </div>
+
+            <div class="h-8 w-px bg-gray-300 mx-2 hidden sm:block"></div>
+
+            <a href="{{ url_for('main.analysis') }}" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded shadow-sm font-medium transition text-sm">
+                <i class="fas fa-edit mr-2"></i> Renomear Grupos
+            </a>
+
+            <a href="{{ url_for('main.predict') }}" class="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded shadow-md font-bold transition text-sm flex items-center">
+                <i class="fas fa-plus-circle mr-2"></i> Simular Novo Município
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-lg shadow border border-gray-200">
+        <h3 class="text-lg font-bold text-gray-700 mb-4 border-b pb-2">
+            <i class="fas fa-filter mr-2 text-blue-500"></i> Filtros Avançados
+        </h3>
+        <form method="GET" action="{{ url_for('main.dashboard') }}">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Estado (UF)</label>
+                    <select name="filtro_uf" class="block w-full rounded-md border-gray-300 bg-gray-50 p-2 border focus:border-indigo-500 focus:bg-white focus:ring-0 text-sm">
+                        <option value="">Todas as UFs</option>
+                        {% for uf in lista_ufs %}
+                            <option value="{{ uf }}" {% if request.args.get('filtro_uf') == uf %}selected{% endif %}>{{ uf }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Região</label>
+                    <select name="filtro_regiao" class="block w-full rounded-md border-gray-300 bg-gray-50 p-2 border focus:border-indigo-500 focus:bg-white focus:ring-0 text-sm">
+                        <option value="">Todas as Regiões</option>
+                        {% for regiao in lista_regioes %}
+                            <option value="{{ regiao }}" {% if request.args.get('filtro_regiao') == regiao %}selected{% endif %}>{{ regiao }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Faixa de PIB</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="number" step="any" name="min_pib" placeholder="Min" value="{{ request.args.get('min_pib', '') }}" class="w-1/2 rounded-md border-gray-300 p-2 border text-sm">
+                        <span class="text-gray-400">-</span>
+                        <input type="number" step="any" name="max_pib" placeholder="Max" value="{{ request.args.get('max_pib', '') }}" class="w-1/2 rounded-md border-gray-300 p-2 border text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Faixa de IDEB</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="number" step="any" name="min_ideb" placeholder="Min" value="{{ request.args.get('min_ideb', '') }}" class="w-1/2 rounded-md border-gray-300 p-2 border text-sm">
+                        <span class="text-gray-400">-</span>
+                        <input type="number" step="any" name="max_ideb" placeholder="Max" value="{{ request.args.get('max_ideb', '') }}" class="w-1/2 rounded-md border-gray-300 p-2 border text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Saúde (Indicadores)</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="number" step="any" name="min_saude" placeholder="Min" value="{{ request.args.get('min_saude', '') }}" class="w-1/2 rounded-md border-gray-300 p-2 border text-sm">
+                        <span class="text-gray-400">-</span>
+                        <input type="number" step="any" name="max_saude" placeholder="Max" value="{{ request.args.get('max_saude', '') }}" class="w-1/2 rounded-md border-gray-300 p-2 border text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-2 border-t mt-2">
+                <a href="{{ url_for('main.dashboard') }}" class="px-4 py-2 bg-gray-100 text-gray-600 rounded hover:bg-gray-200 text-sm font-medium transition">
+                    <i class="fas fa-eraser mr-1"></i> Limpar Filtros
+                </a>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm font-bold shadow transition transform hover:-translate-y-0.5">
+                    <i class="fas fa-search mr-1"></i> Aplicar Filtros
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white p-2 rounded-lg shadow border border-gray-200">
+        <div class="flex justify-between items-center p-2 mb-2">
+            <h3 class="text-lg font-bold text-gray-700 ml-2"><i class="fas fa-map-marked-alt mr-2"></i> Distribuição Geográfica</h3>
+            <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded border">
+                <i class="fas fa-info-circle"></i> Use o ícone de camadas no mapa para filtrar clusters
+            </span>
+        </div>
+        
+        <div class="map-container rounded overflow-hidden border border-gray-300 relative h-[500px] z-0">
+            {% if map_html %}
+                {{ map_html | safe }}
+            {% else %}
+                <div class="flex flex-col items-center justify-center h-full bg-gray-50 text-gray-500">
+                    <i class="fas fa-map-slash text-4xl mb-2"></i>
+                    <p>Mapa indisponível (Sem dados ou coordenadas).</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="flex flex-wrap gap-4 p-4 bg-gray-50 border-t mt-2">
+            {% for id, label in labels.items() %}
+            <div class="flex items-center space-x-2 bg-white px-3 py-1 rounded-full border shadow-sm">
+                <span class="w-4 h-4 rounded-full shadow-sm" style="background-color: {{ label.cor }}"></span>
+                <span class="text-sm font-medium text-gray-700">{{ label.nome }}</span>
+            </div>
+            {% endfor %}
+            <span class="text-xs text-gray-500 flex items-center ml-auto font-bold bg-white px-2 py-1 rounded border">
+                Municípios Listados: {{ municipios|length }}
+            </span>
+        </div>
+    </div>
+
+    <div class="bg-white shadow overflow-hidden rounded-lg">
+        <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Detalhamento por Município</h3>
+        </div>
+        <div class="table-responsive max-h-[600px] overflow-y-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-100 sticky top-0 z-10 shadow-sm">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Município</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">UF</th>
+                        <th class="px-6 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Classificação</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Dados Utilizados</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for mun in municipios %}
+                        {% set label_info = labels.get(mun.cluster, {'nome': 'N/A', 'cor': '#ccc'}) %}
+                        <tr class="hover:bg-indigo-50 transition duration-150">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ mun.nome }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ mun.uf }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full shadow-sm"
+                                      style="background-color: {{ label_info.cor }}25; color: {{ label_info.cor }}; border: 1px solid {{ label_info.cor }}">
+                                    {{ label_info.nome }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-500">
+                                <div class="text-xs grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1">
+                                    {% for key, value in mun.get_dados().items() %}
+                                        <span class="truncate" title="{{ key }}: {{ value }}">
+                                            <strong class="text-gray-700">{{ key }}:</strong> {{ value | round(2) }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

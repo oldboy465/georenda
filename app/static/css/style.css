@@ -1,0 +1,23 @@
+/* app/static/css/style.css */
+
+/* Garante que o mapa do Folium tenha altura visível */
+.map-container {
+    height: 500px;
+    width: 100%;
+    z-index: 1;
+}
+
+/* Estilo para a tabela com scroll horizontal em ecrãs pequenos */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Animação suave para alertas */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

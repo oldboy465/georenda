@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    
+    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-indigo-600 mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Simular Novo Município</h1>
+        <p class="text-gray-600 mt-2">
+            Preencha os dados abaixo para classificar um novo cenário. 
+            <br>
+            <span class="font-semibold text-indigo-600">
+                <i class="fas fa-magic mr-1"></i> Inteligência de Dados:
+            </span> 
+            Qualquer campo numérico deixado em branco será preenchido automaticamente com a 
+            <strong>média</strong> dos municípios da base de dados original.
+        </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('main.predict') }}" class="space-y-6">
+        
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4">
+                <i class="fas fa-map-marker-alt mr-2 text-indigo-500"></i> Identificação e Localização
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nome do Município *</label>
+                    <input type="text" name="Municipio" required placeholder="Ex: Nova Cidade"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">UF *</label>
+                    <select name="UF" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                        <option value="AC">Acre</option>
+                        <option value="AL">Alagoas</option>
+                        <option value="AP">Amapá</option>
+                        <option value="AM">Amazonas</option>
+                        <option value="BA">Bahia</option>
+                        <option value="CE">Ceará</option>
+                        <option value="DF">Distrito Federal</option>
+                        <option value="ES">Espírito Santo</option>
+                        <option value="GO">Goiás</option>
+                        <option value="MA">Maranhão</option>
+                        <option value="MT">Mato Grosso</option>
+                        <option value="MS">Mato Grosso do Sul</option>
+                        <option value="MG">Minas Gerais</option>
+                        <option value="PA">Pará</option>
+                        <option value="PB">Paraíba</option>
+                        <option value="PR">Paraná</option>
+                        <option value="PE">Pernambuco</option>
+                        <option value="PI">Piauí</option>
+                        <option value="RJ">Rio de Janeiro</option>
+                        <option value="RN">Rio Grande do Norte</option>
+                        <option value="RS">Rio Grande do Sul</option>
+                        <option value="RO">Rondônia</option>
+                        <option value="RR">Roraima</option>
+                        <option value="SC">Santa Catarina</option>
+                        <option value="SP">São Paulo</option>
+                        <option value="SE">Sergipe</option>
+                        <option value="TO">Tocantins</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Código IBGE (7 dígitos) *</label>
+                    <input type="number" name="Cod_IBGE_7" required placeholder="Ex: 3550308"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    <p class="text-xs text-gray-500 mt-1">Usado para encontrar a latitude/longitude no mapa.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Região</label>
+                    <select name="Regiao" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                        <option value="Norte">Norte</option>
+                        <option value="Nordeste">Nordeste</option>
+                        <option value="Centro-Oeste">Centro-Oeste</option>
+                        <option value="Sudeste">Sudeste</option>
+                        <option value="Sul">Sul</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Ano de Referência</label>
+                    <input type="number" name="Ano" value="2025"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Item (Código)</label>
+                    <input type="text" name="Item" placeholder="Opcional"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4">
+                <i class="fas fa-users mr-2 text-blue-500"></i> Demografia e Saúde
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">População</label>
+                    <input type="number" step="any" name="Populacao" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-blue-500 focus:border-blue-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Nascimentos Vivos</label>
+                    <input type="number" step="any" name="Nasc_Vivo" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-blue-500 focus:border-blue-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Óbito Infantil</label>
+                    <input type="number" step="any" name="Obito_Infantil" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-blue-500 focus:border-blue-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Óbito Total</label>
+                    <input type="number" step="any" name="Obito_Total" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-blue-500 focus:border-blue-500 border-gray-300">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4">
+                <i class="fas fa-chart-line mr-2 text-green-500"></i> Economia e Finanças
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">PIB (Absoluto)</label>
+                    <input type="number" step="any" name="PIB" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-green-500 focus:border-green-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">PIB Per Capita</label>
+                    <input type="number" step="any" name="PIB_Percapta" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-green-500 focus:border-green-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">IFGF (Índice Fiscal)</label>
+                    <input type="number" step="any" name="IFGF" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-green-500 focus:border-green-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Autonomia Fiscal</label>
+                    <input type="number" step="any" name="Autonomia Fiscal" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-green-500 focus:border-green-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Gastos com Pessoal</label>
+                    <input type="number" step="any" name="Gastos com Pessoal" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-green-500 focus:border-green-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Investimento</label>
+                    <input type="number" step="any" name="Investimento" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-green-500 focus:border-green-500 border-gray-300">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4">
+                <i class="fas fa-graduation-cap mr-2 text-yellow-500"></i> Social e Educação
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">IDEB (Matrículas)</label>
+                    <input type="number" step="any" name="Ideb_Total_Matric" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-yellow-500 focus:border-yellow-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Beneficiários PBF</label>
+                    <input type="number" step="any" name="Beneficiario_PBF" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-yellow-500 focus:border-yellow-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Benef/Pop (Prop.)</label>
+                    <input type="number" step="any" name="Benef/pop" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-yellow-500 focus:border-yellow-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Inscritos CadÚnico</label>
+                    <input type="number" step="any" name="Inscrito_CadUn" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-yellow-500 focus:border-yellow-500 border-gray-300">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-lg font-bold text-gray-700 border-b pb-2 mb-4">
+                <i class="fas fa-hands-helping mr-2 text-red-500"></i> Áreas de Atuação (Indicadores)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Assistência Social</label>
+                    <input type="number" step="any" name="Ass_Social" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-red-500 focus:border-red-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Saúde</label>
+                    <input type="number" step="any" name="Saude" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-red-500 focus:border-red-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Educação</label>
+                    <input type="number" step="any" name="Educ" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-red-500 focus:border-red-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Gestão Ambiental</label>
+                    <input type="number" step="any" name="Gest_Ambiental" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-red-500 focus:border-red-500 border-gray-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Agricultura</label>
+                    <input type="number" step="any" name="Agric" placeholder="Média se vazio"
+                           class="mt-1 w-full p-2 border rounded focus:ring-red-500 focus:border-red-500 border-gray-300">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-4 pt-4 pb-10">
+            <a href="{{ url_for('main.dashboard') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded transition">
+                Cancelar
+            </a>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded shadow-lg transform hover:scale-105 transition">
+                <i class="fas fa-calculator mr-2"></i> Calcular Cluster e Adicionar ao Mapa
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
